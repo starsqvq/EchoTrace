@@ -52,6 +52,12 @@ CREATE TABLE IF NOT EXISTS local_actions (
  id INTEGER PRIMARY KEY, contact_id INTEGER, action TEXT, payload JSON, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS conversations (
  id INTEGER PRIMARY KEY, contact_id INTEGER, role TEXT, content TEXT, created_at INTEGER);
+CREATE TABLE IF NOT EXISTS advisor_memories (
+ id INTEGER PRIMARY KEY, contact_id INTEGER NOT NULL REFERENCES contacts(id),
+ kind TEXT NOT NULL CHECK(kind IN ('goal','boundary','relationship','event','feedback')),
+ text TEXT NOT NULL, occurred_on TEXT, source_type TEXT NOT NULL DEFAULT 'user_report' CHECK(source_type='user_report'),
+ advice_id INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS advisor_memories_contact ON advisor_memories(contact_id,updated_at);
 CREATE TABLE IF NOT EXISTS prompt_versions (
  id INTEGER PRIMARY KEY, name TEXT, content TEXT, created_at INTEGER);
 CREATE TABLE IF NOT EXISTS backups (

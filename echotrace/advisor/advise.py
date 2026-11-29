@@ -86,19 +86,39 @@ class Advisor:
         return context, allowed
 
     async def advise(self, cid, payload):
-        context, allowed = self.context(cid, payload)
+        from echotrace.advisor.context import build_context
+        guard(payload.get("draft", "") + "\n" + payload.get("recent_text", ""))
+        context, allowed = build_context(self.db, self.config, cid, payload)
         if payload.get("regenerate_strategy"):
             context["regenerate_strategy"] = payload["regenerate_strategy"]
             context["variation"] = "为指定策略提出一个不同的新版本；其余策略仍按 schema 输出。"
-        output = await self.llm.call("advise_top3", context, allowed, override={"temperature": .8})
+        def validate(output):
+            supplied_knowledge = {item["id"] for item in context["knowledge"]}
+            if not set(output["knowledge_ids"]).issubset(supplied_knowledge):
+                raise ValueError("知识引用必须来自本次提供的资料")
+            if not (context["draft"] or context["pasted_conversation"] or context["relationship_memory"]):
+                claims = output["facts"] + output["counter_evidence"]
+                if any(c["source"] == "user_report" for c in claims):
+                    raise ValueError("本次没有用户转述，不可伪造转述事实")
+
+        output = await self.llm.call("counsel", context, allowed, override={"temperature": .6}, validator=validate)
         for option in output["options"]:
             guard("帮我" + option["text"])
-        output["context_used"] = {"messages": len(context["recent_messages"]) + len(context["earlier_summary"]),
-                                  "quotes": len(context["rag"]), "skill": bool(context["skill"]), "radar": bool(context["radar"]),
-                                  "estimated_tokens": estimate_tokens(context)}
-        if len(context["rag"]) < 2:
-            output["confidence_note"] = "检索命中少于2条，历史依据有限；优先参考稳妥型建议。" + output["confidence_note"]
-        self.db.execute("INSERT INTO local_actions(contact_id,action,payload,created_at) VALUES(?,?,?,?)", (cid, "advice", dumps(output), now()))
+        output["context_used"] = {"messages": len(context["recent_messages"]),
+                                  "historical_messages": len(context["history_messages"]), "skill": bool(context["skill"]),
+                                  "persona": bool(context["persona"]), "self_style": bool(context["self_style"]),
+                                  "memory": len(context["relationship_memory"]), "range": context["range"],
+                                  "estimated_tokens": estimate_tokens(context), "profile_version": context["profile_version"]}
+        output["knowledge_sources"] = [{k: item[k] for k in ("id", "title", "url", "commit")}
+                                       for item in context["knowledge"] if item["id"] in output["knowledge_ids"]]
+        output["mode"], output["goal"] = context["mode"], context["goal"]
+        from echotrace.advisor.knowledge import library
+        manifest, _ = library()
+        output["advisor_skill"] = {"name": "goutoujunshi", "commit": manifest["commit"],
+                                   "url": manifest["files"]["SKILL.md"]["url"]}
+        if not context["skill"]:
+            output["confidence_note"] = "未使用人物 Skill，本次依据有限聊天或你的转述提供建议。" + output["confidence_note"]
+        output["advice_id"] = self.db.execute("INSERT INTO local_actions(contact_id,action,payload,created_at) VALUES(?,?,?,?)", (cid, "advice", dumps(output), now()))
         return output
 
     async def chat(self, cid, payload):

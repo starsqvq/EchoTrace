@@ -19,3 +19,14 @@
 .nuwa-report{margin-bottom:24px;padding:24px}.nuwa-report details{padding:12px 0;border-top:1px solid #30303c}.nuwa-counts{display:flex;gap:20px;flex-wrap:wrap;margin:18px 0;color:#b8a3eb}.nuwa-table{overflow-x:auto}.nuwa-table table{width:100%;border-collapse:collapse;text-align:left}.nuwa-table th,.nuwa-table td{padding:10px;border-bottom:1px solid #30303c;vertical-align:top}.nuwa-checkpoints pre{white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto;font-size:12px}.nuwa-checkpoints summary{cursor:pointer;color:#b8a3eb}
 
 .resume-budget{width:230px;max-width:100%;display:grid;gap:10px;text-align:left}.resume-budget .field{margin:0;min-width:0}.resume-budget>small{color:var(--muted);font-size:11px;line-height:1.6}.resume-budget .button{width:100%}@media(max-width:680px){.job-actions:has(.resume-budget){margin-left:0;width:100%;max-width:100%}.resume-budget{width:100%;flex-basis:100%}}
+.counsel-modes{margin-bottom:20px;max-width:560px}
+.counsel-layout{display:grid;grid-template-columns:minmax(310px,.85fr) minmax(0,1.15fr);gap:24px;align-items:start}
+.counsel-composer{min-width:0}.counsel-composer h2{margin:12px 0}.counsel-composer>.checkbox{margin:16px 0}
+.counsel-results{display:grid;gap:18px;min-width:0}.counsel-results>.empty{min-height:330px;border:1px dashed var(--border,#363241);border-radius:20px}
+.counsel-primary{border-color:#78639c}.counsel-primary h3{font-size:22px;line-height:1.6;margin:14px 0}
+.counsel-support{padding:0 16px;line-height:1.8;color:#c6bed4}.counsel-results h4{margin-top:20px}
+.counsel-history{display:block;text-align:left;width:100%;padding:12px 0;border-bottom:1px solid #363241;line-height:1.7;overflow-wrap:anywhere}
+.counsel-memory{margin-top:24px}.counsel-memory .claim{margin-top:16px}.counsel-evidence .claim{padding:14px 0}
+.counsel-results blockquote{white-space:pre-wrap;overflow-wrap:anywhere}.counsel-results details dl{margin-top:16px}
+.counsel-results a{overflow-wrap:anywhere}.counsel-layout .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:900px){.counsel-layout{grid-template-columns:minmax(0,1fr)}.counsel-modes{width:100%}.counsel-layout .form-grid{grid-template-columns:minmax(0,1fr)}}

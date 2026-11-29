@@ -146,9 +146,59 @@ class Chat(Record):
     inferred: bool
 
 
+class CounselClaim(Record):
+    value: str = Field(min_length=1, max_length=600)
+    source: Literal["messages", "user_report", "inference"]
+    evidence: list[int] = Field(max_length=8)
+    note: str = Field(min_length=1, max_length=400)
+
+
+class CounselOption(Option):
+    evidence: list[int] = Field(max_length=8)
+    positive: str = Field(min_length=1, max_length=400)
+    ambiguous: str = Field(min_length=1, max_length=400)
+    declined: str = Field(min_length=1, max_length=400)
+    no_reply: str = Field(min_length=1, max_length=400)
+
+
+class Counsel(Record):
+    situation_read: str = Field(min_length=1, max_length=800)
+    emotional_support: str = Field(max_length=400)
+    primary_action: str = Field(min_length=1, max_length=500)
+    recommended_strategy: Literal["safe", "warm", "honest"]
+    options: list[CounselOption] = Field(min_length=1, max_length=3)
+    facts: list[CounselClaim] = Field(max_length=6)
+    interpretations: list[CounselClaim] = Field(max_length=4)
+    counter_evidence: list[CounselClaim] = Field(max_length=4)
+    unknowns: list[str] = Field(max_length=5)
+    observation_window: str = Field(min_length=1, max_length=400)
+    stop_condition: str = Field(min_length=1, max_length=400)
+    knowledge_ids: list[str] = Field(min_length=1, max_length=3)
+    avoid: list[str] = Field(max_length=5)
+    confidence_note: str = Field(min_length=1, max_length=600)
+
+    @model_validator(mode="after")
+    def coherent(self):
+        strategies = [o.strategy for o in self.options]
+        if len(set(strategies)) != len(strategies) or self.recommended_strategy not in strategies:
+            raise ValueError("首选必须属于返回的回复，且表达类型不可重复")
+        if len({o.text.strip() for o in self.options}) != len(self.options):
+            raise ValueError("备选表达不可重复")
+        if any(c.source == "inference" for c in self.facts):
+            raise ValueError("模型推断不能写成事实")
+        if any(c.source != "inference" for c in self.interpretations):
+            raise ValueError("合理推测必须标注 inference")
+        for claim in self.facts + self.interpretations + self.counter_evidence:
+            if claim.source == "messages" and not claim.evidence:
+                raise ValueError("聊天事实必须带消息证据")
+            if claim.source == "user_report" and claim.evidence:
+                raise ValueError("用户转述不能冒充消息证据")
+        return self
+
+
 SCHEMAS = {"distill_chunk": Chunk, "distill_persona": Persona, "distill_radar": Radar,
            "extract_quotes": Quotes, "distill_skill": Skill, "self_style": SelfStyle,
-           "advise_top3": Advice, "chat_roleplay": Chat}
+           "advise_top3": Advice, "counsel": Counsel, "chat_roleplay": Chat}
 
 
 class ResearchClaim(Claim):

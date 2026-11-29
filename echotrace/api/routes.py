@@ -7,6 +7,8 @@ import sqlite3
 import uuid
 import webbrowser
 import zipfile
+from datetime import date as Date
+from typing import Literal
 from pathlib import Path
 
 from fastapi import APIRouter, File, Form, Query, Request, UploadFile
@@ -64,6 +66,18 @@ class AdviceInput(BaseModel):
     recent_text: str = Field(default="", max_length=20000)
     recent_n: int | None = Field(default=None, ge=20, le=200)
     regenerate_strategy: str | None = Field(default=None, pattern="^(safe|warm|honest)$")
+    mode: Literal["reply", "analysis"] = "reply"
+    goal: Literal["auto", "connect", "comfort", "invite", "clarify", "repair", "boundary"] = "auto"
+    start: int | None = Field(default=None, ge=0)
+    end: int | None = Field(default=None, ge=0)
+    use_memory: bool = True
+
+
+class AdvisorMemoryInput(BaseModel):
+    kind: Literal["goal", "boundary", "relationship", "event", "feedback"]
+    text: str = Field(min_length=1, max_length=600)
+    occurred_on: Date | None = None
+    advice_id: int | None = Field(default=None, ge=1)
 
 
 def upload_paths(state, upload_ids):
@@ -464,6 +478,64 @@ async def quotes_export(request: Request, cid: int, format: str = "jsonl"):
 @router.post("/contacts/{cid}/advisor")
 async def advise(request: Request, cid: int, payload: AdviceInput):
     return ok(await services(request).advisor.advise(cid, payload.model_dump(exclude_none=True)))
+
+
+@router.get("/contacts/{cid}/advisor/history")
+async def advisor_history(request: Request, cid: int):
+    db = services(request).db
+    person(db, cid)
+    rows = db.rows("SELECT id,payload,created_at FROM local_actions WHERE contact_id=? AND action='advice' ORDER BY id DESC LIMIT 20", (cid,))
+    for row in rows:
+        row["payload"] = json.loads(row["payload"])
+        row["payload"]["advice_id"] = row["id"]
+    return ok(rows)
+
+
+@router.get("/contacts/{cid}/advisor/memories")
+async def advisor_memories(request: Request, cid: int):
+    db = services(request).db
+    person(db, cid)
+    return ok(db.rows("SELECT * FROM advisor_memories WHERE contact_id=? ORDER BY updated_at DESC,id DESC", (cid,)))
+
+
+def save_advisor_memory(db, cid, payload, memory_id=None):
+    person(db, cid)
+    text = payload.text.strip()
+    if not text:
+        raise AppError("INVALID_MEMORY", "记录内容不能为空。")
+    with db.connect() as conn:
+        if memory_id is not None and not conn.execute("SELECT id FROM advisor_memories WHERE id=? AND contact_id=?", (memory_id, cid)).fetchone():
+            raise AppError("NOT_FOUND", "这条记录不存在。", 404)
+        if payload.advice_id is not None and not conn.execute("SELECT id FROM local_actions WHERE id=? AND contact_id=? AND action='advice'", (payload.advice_id, cid)).fetchone():
+            raise AppError("INVALID_ADVICE", "关联建议不属于当前人物。")
+        values = (payload.kind, text, str(payload.occurred_on) if payload.occurred_on else None, payload.advice_id, now())
+        if memory_id is None:
+            if conn.execute("SELECT count(*) FROM advisor_memories WHERE contact_id=?", (cid,)).fetchone()[0] >= 100:
+                raise AppError("MEMORY_LIMIT", "每个人物最多保存100条精简记录，请先整理旧记录。")
+            memory_id = conn.execute("INSERT INTO advisor_memories(kind,text,occurred_on,advice_id,updated_at,contact_id,created_at) VALUES(?,?,?,?,?,?,?)", (*values, cid, now())).lastrowid
+        else:
+            conn.execute("UPDATE advisor_memories SET kind=?,text=?,occurred_on=?,advice_id=?,updated_at=? WHERE id=? AND contact_id=?", (*values, memory_id, cid))
+    return db.one("SELECT * FROM advisor_memories WHERE id=? AND contact_id=?", (memory_id, cid))
+
+
+@router.post("/contacts/{cid}/advisor/memories")
+async def create_advisor_memory(request: Request, cid: int, payload: AdvisorMemoryInput):
+    return ok(save_advisor_memory(services(request).db, cid, payload))
+
+
+@router.put("/contacts/{cid}/advisor/memories/{memory_id}")
+async def update_advisor_memory(request: Request, cid: int, memory_id: int, payload: AdvisorMemoryInput):
+    return ok(save_advisor_memory(services(request).db, cid, payload, memory_id))
+
+
+@router.delete("/contacts/{cid}/advisor/memories/{memory_id}")
+async def delete_advisor_memory(request: Request, cid: int, memory_id: int):
+    db = services(request).db
+    person(db, cid)
+    with db.connect() as conn:
+        if not conn.execute("DELETE FROM advisor_memories WHERE id=? AND contact_id=?", (memory_id, cid)).rowcount:
+            raise AppError("NOT_FOUND", "这条记录不存在。", 404)
+    return ok()
 
 
 @router.post("/contacts/{cid}/chat")

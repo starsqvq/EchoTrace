@@ -1,0 +1,51 @@
+{
+  "repository": "https://github.com/shengjidaguai-china/goutoujunshi",
+  "commit": "6db7354a4002dc7c448a9c87ffdad8132570c9d3",
+  "files": {
+    "SKILL.md": {
+      "path": "SKILL.md",
+      "sha256": "825edd66bed33ce514c12d0cd3f2f002417c7aa357b58a6aae658cad26f6e083",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/SKILL.md"
+    },
+    "LICENSE": {
+      "path": "LICENSE",
+      "sha256": "f336b7d0101d93b47ec1964aaf3c4ab12dc582638be9501fc883801a51ed0367",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/LICENSE"
+    },
+    "reply.md": {
+      "path": "references/practical/实战话术编排器：从一句回复到后续分支.md",
+      "sha256": "83014b57788a4d6cfe4cb82fe224d81ee5e9ac6d6e84f7ac67097d06828cb7fe",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/practical/%E5%AE%9E%E6%88%98%E8%AF%9D%E6%9C%AF%E7%BC%96%E6%8E%92%E5%99%A8%EF%BC%9A%E4%BB%8E%E4%B8%80%E5%8F%A5%E5%9B%9E%E5%A4%8D%E5%88%B0%E5%90%8E%E7%BB%AD%E5%88%86%E6%94%AF.md"
+    },
+    "comfort.md": {
+      "path": "references/practical/为他人提供情绪价值：温暖且有效的回应指南.md",
+      "sha256": "565c7b4b9e27993a92de6339e403f9f82ededa87dc1e205d4602742ad6693c8b",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/practical/%E4%B8%BA%E4%BB%96%E4%BA%BA%E6%8F%90%E4%BE%9B%E6%83%85%E7%BB%AA%E4%BB%B7%E5%80%BC%EF%BC%9A%E6%B8%A9%E6%9A%96%E4%B8%94%E6%9C%89%E6%95%88%E7%9A%84%E5%9B%9E%E5%BA%94%E6%8C%87%E5%8D%97.md"
+    },
+    "invite.md": {
+      "path": "references/practical/主动表达、第一次见面与自然接触.md",
+      "sha256": "bd52dec6e84d0e986b5c56edd1320e23254d48d00be5dc249a555063d071abff",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/practical/%E4%B8%BB%E5%8A%A8%E8%A1%A8%E8%BE%BE%E3%80%81%E7%AC%AC%E4%B8%80%E6%AC%A1%E8%A7%81%E9%9D%A2%E4%B8%8E%E8%87%AA%E7%84%B6%E6%8E%A5%E8%A7%A6.md"
+    },
+    "conflict.md": {
+      "path": "references/knowledge/07-沟通冲突与修复.md",
+      "sha256": "440fadf71455dac36fbe291bffa2246e035f5dd0d9d7167cd9a129443375828b",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/knowledge/07-%E6%B2%9F%E9%80%9A%E5%86%B2%E7%AA%81%E4%B8%8E%E4%BF%AE%E5%A4%8D.md"
+    },
+    "reciprocity.md": {
+      "path": "references/practical/关系投入失衡：互惠判断、降级投入与退出决策.md",
+      "sha256": "4e724e9a5b272ad1a6833ddbb9d84eeb86c3b2e395e5f241d90f8655930c77c3",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/practical/%E5%85%B3%E7%B3%BB%E6%8A%95%E5%85%A5%E5%A4%B1%E8%A1%A1%EF%BC%9A%E4%BA%92%E6%83%A0%E5%88%A4%E6%96%AD%E3%80%81%E9%99%8D%E7%BA%A7%E6%8A%95%E5%85%A5%E4%B8%8E%E9%80%80%E5%87%BA%E5%86%B3%E7%AD%96.md"
+    },
+    "evidence.md": {
+      "path": "references/knowledge/01-证据分级与内容边界.md",
+      "sha256": "9b28d1598a253837f43ab133cdb936084a6d20818e5a5d9b27cfcfe14c4fdbeb",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/knowledge/01-%E8%AF%81%E6%8D%AE%E5%88%86%E7%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%BE%B9%E7%95%8C.md"
+    },
+    "digital.md": {
+      "path": "references/knowledge/09-在线约会与数字关系.md",
+      "sha256": "8c46faff08e601591e12c92df99a0d224b3440a2586660ce70f36ae79479d9d5",
+      "url": "https://github.com/shengjidaguai-china/goutoujunshi/blob/6db7354a4002dc7c448a9c87ffdad8132570c9d3/references/knowledge/09-%E5%9C%A8%E7%BA%BF%E7%BA%A6%E4%BC%9A%E4%B8%8E%E6%95%B0%E5%AD%97%E5%85%B3%E7%B3%BB.md"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "name": "echotrace-desktop",
+  "version": "0.2.0",
+  "description": "EchoTrace 本地聊天归档、人物蒸馏与恋爱军师",
+  "author": "EchoTrace contributors",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test runtime.test.cjs",
+    "pack": "electron-builder --win --x64 --dir --publish never",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.starsqvq.echotrace",
+    "productName": "EchoTrace",
+    "electronDownload": {"cache": "../build/electron-cache"},
+    "directories": {"output": "../dist/desktop", "buildResources": "assets"},
+    "files": ["main.cjs", "runtime.cjs", "package.json", "assets/icon.png"],
+    "extraResources": [
+      {"from": "../build/desktop-backend/echotrace-backend", "to": "backend", "filter": ["**/*"]},
+      {"from": "../NOTICE.md", "to": "NOTICE.md"},
+      {"from": "../build/desktop-licenses", "to": "third-party-licenses"}
+    ],
+    "win": {"target": ["nsis", "portable"], "icon": "assets/icon.ico", "signAndEditExecutable": false},
+    "nsis": {"oneClick": false, "perMachine": false, "allowToChangeInstallationDirectory": true, "deleteAppDataOnUninstall": false, "artifactName": "EchoTrace-${version}-Setup-x64.exe"},
+    "portable": {"artifactName": "EchoTrace-${version}-Portable-x64.exe"}
+  }
+}

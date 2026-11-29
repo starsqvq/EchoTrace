@@ -108,6 +108,9 @@ class LLMClient:
         settings = self.settings(override)
         prompt = self.render(stage, context)
         instruction = nuwa_instructions(stage)
+        if stage == "counsel":
+            from echotrace.advisor.knowledge import advisor_instructions
+            instruction = advisor_instructions()
         initial_messages = ([{"role": "system", "content": instruction}] if instruction else []) + [{"role": "user", "content": prompt}]
         request = {"model": settings["model"], "temperature": settings["temperature"], "max_tokens": settings["max_tokens"],
                    "response_format": {"type": "json_object"}, "messages": initial_messages, **adapter_parameters(settings)}

@@ -78,8 +78,17 @@ class FakeModel:
         elif stage == "SelfStyle":
             output = {k: claim(ids) for k in ("sentence_length", "punctuation", "emoji", "rhythm")}
             output["catchphrases"] = []
-        elif stage == "Advice":
+        elif stage in ("Advice", "Counsel"):
+            if stage == "Counsel":
+                ids = context["allowed_message_ids"]
             output = {"situation_read": "从虚构文本观察到邀请。", "options": [{"strategy": strategy, "text": text, "why": "依据过往虚构约定", "evidence": ids[:1], "predicted_reaction": "可能继续交流", "risk": {"level": "low", "detail": "无法确定真人反应"}, "follow_up": "等对方确认"} for strategy, text in zip(("safe", "warm", "honest"), ("你方便的时候再说呀", "周末一起去看展吗", "我今天想先休息一下"))], "avoid": ["不代对方做承诺"], "confidence_note": "仅用于虚构流程测试"}
+            if stage == "Counsel":
+                output.update(emotional_support="先不用急着回复。", primary_action="先询问对方方便的时间。",
+                              recommended_strategy="safe", facts=[], interpretations=[], counter_evidence=[],
+                              unknowns=["尚不清楚对方时间"], observation_window="等对方回复后再确认", stop_condition="对方明确拒绝时停止邀约",
+                              knowledge_ids=[context["knowledge"][0]["id"]])
+                for option in output["options"]:
+                    option.update(positive="确认时间", ambiguous="暂不追问", declined="尊重拒绝", no_reply="不连续追加消息")
         elif stage == "Chat":
             output = {"text": "好呀，周末再一起看看", "evidence": ids[:1], "inferred": True}
         else:
